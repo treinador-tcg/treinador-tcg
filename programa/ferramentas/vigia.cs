@@ -171,13 +171,18 @@ namespace TreinadorTCG
             return d;
         }
 
-        // Barra amarela larga embaixo, perto do meio.
+        // Barra amarela larga embaixo, perto do meio. Em cada linha conta so o
+        // trecho amarelo da propria barra (as letras do CONTINUAR quebram o
+        // amarelo por poucos pixels): outra coisa amarela na mesma altura (a
+        // borda das cartas no Registro de Batalha aberto, confete) nao entra na
+        // largura dela (TTCG-46, 29/11/2026).
         static Rectangle AcharContinuar(int[] px, int w, int h)
         {
             int xa = (int)(w * 0.12), xb = (int)(w * 0.88);
             int ya = (int)(h * 0.70), yb = h - 1;
             int minQtd = (int)(h * 0.12);
             double larMin = h * 0.22, larMax = h * 0.75;
+            int folgaLetra = Math.Max(2, (int)(h * 0.02));
             Rectangle melhor = Rectangle.Empty;
             int inicio = -1, falhas = 0, eMin = int.MaxValue, eMax = -1;
             for (int y = ya; y <= yb + 1; y++)
@@ -186,11 +191,7 @@ namespace TreinadorTCG
                 int qtd = 0, mn = int.MaxValue, mx = -1;
                 if (y <= yb)
                 {
-                    int base0 = y * w;
-                    for (int x = xa; x < xb; x++)
-                    {
-                        if (Amarelo(px[base0 + x])) { qtd++; if (x < mn) mn = x; if (x > mx) mx = x; }
-                    }
+                    TrechoAmarelo(px, w, y, xa, xb, folgaLetra, out qtd, out mn, out mx);
                     int lar = mx - mn + 1;
                     ok = qtd >= minQtd && lar >= larMin && lar <= larMax && qtd >= 0.55 * lar;
                 }
@@ -217,6 +218,30 @@ namespace TreinadorTCG
                 inicio = -1; falhas = 0; eMin = int.MaxValue; eMax = -1;
             }
             return melhor;
+        }
+
+        // O trecho amarelo da linha (juntando buracos ate "folga") com mais
+        // amarelos entre os que ficam perto do meio da janela, onde fica o
+        // CONTINUAR. Sem trecho perto do meio: qtd = 0.
+        static void TrechoAmarelo(int[] px, int w, int y, int xa, int xb, int folga, out int qtd, out int mn, out int mx)
+        {
+            qtd = 0; mn = int.MaxValue; mx = -1;
+            int b0 = y * w;
+            double meio = w / 2.0, raio = w * 0.18;
+            int ini = -1, ult = -1, n = 0;
+            for (int x = xa; x <= xb; x++)
+            {
+                bool am = x < xb && Amarelo(px[b0 + x]);
+                if (am && ini >= 0 && x - ult - 1 <= folga) { ult = x; n++; continue; }
+                // Fecha o trecho aberto: buraco maior que a folga ou fim da linha.
+                if (ini >= 0 && (am || x == xb || x - ult - 1 >= folga))
+                {
+                    double c = (ini + ult) / 2.0;
+                    if (Math.Abs(c - meio) <= raio && n > qtd) { qtd = n; mn = ini; mx = ult; }
+                    ini = -1; n = 0;
+                }
+                if (am) { ini = x; ult = x; n = 1; }
+            }
         }
 
         // Botao escuro (com texto claro) acima do CONTINUAR, centralizado nele.
