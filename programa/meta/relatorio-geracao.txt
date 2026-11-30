@@ -1,22 +1,22 @@
-Gerado em 2026-11-23T21:34:20.444Z (619 s)
-Torneios: 103; jogadores com arquétipo: 10654; partidas entre arquétipos diferentes: 22633
-Listas lidas: 10654; listas vazias: 0; sem arquétipo: 464
+Gerado em 2026-11-30T22:44:41.334Z (624 s)
+Torneios: 109; jogadores com arquétipo: 11649; partidas entre arquétipos diferentes: 24744
+Listas lidas: 11649; listas vazias: 0; sem arquétipo: 36
 Formato das listas: objeto: pokemon, trainer, energy
-Amostra de lista: {"pokemon":[{"count":4,"set":"MEG","number":"104","name":"Mega Kangaskhan ex"},{"count":2,"set":"SSP","number":"76","name":"Latias ex"},{"count":2,"set":"DLR","number":"88","name":"Talonflame ex"},{"count":2,"set":"DRI","number":"39","name":"Ethan's Ho-Oh ex"},{"count":2,"set":"POR","number":"62","name":"Meowth ex"},{"count":2,"set":"DLR","number":"84","name":"Mega Rayquaza ex"},{"count":1,"set":"
+Amostra de lista: {"pokemon":[{"count":4,"set":"MEG","number":"104","name":"Mega Kangaskhan ex"},{"count":3,"set":"POR","number":"62","name":"Meowth ex"},{"count":2,"set":"TWM","number":"25","name":"Teal Mask Ogerpon ex"},{"count":2,"set":"SSP","number":"76","name":"Latias ex"},{"count":2,"set":"JTG","number":"56","name":"Lillie's Clefairy ex"},{"count":1,"set":"TWM","number":"64","name":"Wellspring Mask Ogerpon ex
 Arquétipos nas fichas: 40
-  Dragapult: 1034 jogadores (9.7%), 27 cartas, 39 confrontos
-  Mega Rayquaza: 846 jogadores (7.9%), 26 cartas, 39 confrontos
-  Basic Box: 589 jogadores (5.5%), 35 cartas, 39 confrontos
-  Slowking: 525 jogadores (4.9%), 33 cartas, 39 confrontos
-  Ogerpon Meganium Hydrapple: 420 jogadores (3.9%), 28 cartas, 39 confrontos
-  Alakazam Dudunsparce: 400 jogadores (3.8%), 31 cartas, 39 confrontos
-  N's Zoroark: 384 jogadores (3.6%), 34 cartas, 39 confrontos
-  Dhelmise: 317 jogadores (3.0%), 30 cartas, 39 confrontos
-  Talonflame Dusknoir: 310 jogadores (2.9%), 31 cartas, 39 confrontos
-  Mega Excadrill: 302 jogadores (2.8%), 35 cartas, 39 confrontos
-  Crustle: 262 jogadores (2.5%), 36 cartas, 39 confrontos
-  Dragapult Dudunsparce: 256 jogadores (2.4%), 28 cartas, 39 confrontos
-  Lopunny Dudunsparce: 240 jogadores (2.3%), 36 cartas, 38 confrontos
-  Mega Lucario: 224 jogadores (2.1%), 34 cartas, 39 confrontos
-  Rocket's Honchkrow: 202 jogadores (1.9%), 23 cartas, 39 confrontos
+  Dragapult: 1147 jogadores (9.8%), 27 cartas, 39 confrontos
+  Mega Rayquaza: 909 jogadores (7.8%), 27 cartas, 39 confrontos
+  Basic Box: 631 jogadores (5.4%), 35 cartas, 39 confrontos
+  Slowking: 520 jogadores (4.5%), 33 cartas, 39 confrontos
+  N's Zoroark: 499 jogadores (4.3%), 31 cartas, 39 confrontos
+  Ogerpon Meganium Hydrapple: 487 jogadores (4.2%), 27 cartas, 39 confrontos
+  Talonflame Dusknoir: 447 jogadores (3.8%), 30 cartas, 39 confrontos
+  Alakazam Dudunsparce: 414 jogadores (3.6%), 32 cartas, 39 confrontos
+  Mega Excadrill: 381 jogadores (3.3%), 33 cartas, 39 confrontos
+  Mega Lucario: 306 jogadores (2.6%), 34 cartas, 39 confrontos
+  Crustle: 296 jogadores (2.5%), 33 cartas, 39 confrontos
+  Dhelmise: 292 jogadores (2.5%), 29 cartas, 39 confrontos
+  Lopunny Dudunsparce: 263 jogadores (2.3%), 36 cartas, 38 confrontos
+  Dragapult Dudunsparce: 245 jogadores (2.1%), 28 cartas, 39 confrontos
+  Festival Lead: 236 jogadores (2.0%), 30 cartas, 38 confrontos
 Cartas que a base não reconheceu (nome: listas): nenhuma
