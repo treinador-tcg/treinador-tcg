@@ -1,13 +1,13 @@
 {
  "formato": 1,
  "produto": "treinador-tcg",
- "versao": "2.6.32",
+ "versao": "2.6.33",
  "arquivos": {
   "COMECE-AQUI.md": "62e945711ae67e1425466ab339ca5ad0576b14576ce55d9b5a6b133653766981",
   "CONECTAR-CHATGPT.bat": "6dc2e9e4da1cc2c6f7ce8f5cd08a75f8a205d07e5cf3d44e1a621e045b0bd6b9",
   "CONECTAR-CLAUDE.bat": "172f0e25b1063b8ad28c0565cb85d8730c1422331cb246044eaed5076e787f82",
   "LICENCA-DE-USO.txt": "99e4caffb4cb66fcfc09b8e616294bf1c7494a5a8c262588aae2e744e48bf104",
-  "VERSAO.txt": "4da4cd3c7272c8c44445806cc36df032755417a349e2020e373488ae2ea70819",
+  "VERSAO.txt": "4b854f1623dc4e598d1ec576df0328eff5bea54b99f5391a298a2e69cc3b9177",
   "cartas/acoes.json": "a781b03356d1934d65b8858088c7ec087fce6e49d90bfc4d90b0e33b94911c4d",
   "cartas/cartas.json": "6593c1c81adb09372664cc1fc183800c55269f5170b3e99d456c5ecdb43ba25a",
   "ferramentas/abrir.ps1": "1b951a61e73faab4654c62c866acf81cbf3c0de18c3d9cdaa31554dfbe7ccfb8",
@@ -16,7 +16,7 @@
   "ferramentas/captura.ps1": "bbd067b7e5ebf9386cf6f5fbc56f08795cd5f012e5e146dc2e8eb230235607d4",
   "ferramentas/conectar-chatgpt.ps1": "ee633d402473f730fd91baf4f15c828e16b2555975b1ff553224dd3e33a44f1b",
   "ferramentas/conectar-claude.ps1": "2d965006df363a5257b380bd432b3250f60e9e2346b104532d87825de7165218",
-  "ferramentas/gerar-fichas.mjs": "bd62b8d660dfefca6bd85a3c979481cfefbfbf84d22254d20ecbe4c7018ae4ad",
+  "ferramentas/gerar-fichas.mjs": "604db62ed6d4f682d743480ef43e952f847ec319071142d497060cd44c9f0846",
   "ferramentas/iniciar.ps1": "55f3a200d5fe662de0446a763488db9cdd8997ae0c13194f1a18e8c8dc877ed1",
   "ferramentas/instalar-node.ps1": "09c988cd189d1ea1a5cf0701051d4f8fbb2fe5d63f2f82736d3e66293c8cb85f",
   "ferramentas/janela-comum.ps1": "14d777d7f7db6cd82248ce5430f233089237902767af7ec0d6181e99c9d98a95",
@@ -25,9 +25,9 @@
   "ferramentas/treinador.ico": "f7ae32d22399c7ad5aee99d4c4587d96337fa8d1cd6e4c9d6ff962b65bfcf5d7",
   "ferramentas/vigia.cs": "d0640d27139d7e3fb564e6aa966d7e03d6b0a895a5a50a8689a13850c6c16fcd",
   "ferramentas/vigia.ps1": "8ff18d868170105fd25dd69d739d5a4689da5d2a586bafb3db66c6c01871c971",
-  "package.json": "06b8fd02bf8d821e1ea46113a450c6e47e1e04bdd87092cc3b926585f8728e3a",
+  "package.json": "c75c86503cfe6f300302ab027ce275a426da656f1d5ffd704ae5c69deabaa7a3",
   "painel.html": "dfb7a7982734465296a609d53b00b73cac7922c671421e1899c1a885e9676a47",
-  "painel.mjs": "938356ebdd8b309b30181d84237abd14cc05c5cca54ac774510eb980ce7846f4"
+  "painel.mjs": "8c5ae9e98cd226308e8cad302e842b80467676dfaf64a4772f0351c9040e11b7"
  },
  "raiz": {
   "INICIAR TREINADOR TCG.bat": "017e61ba749976f5a59f0e467a09385ba126a72aa724df160feba468703115cd"
