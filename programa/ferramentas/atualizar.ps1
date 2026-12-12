@@ -294,6 +294,7 @@ function Usar-Ramo($r) {
   }
 }
 Usar-Ramo $ramo
+$canalTeste = $null
 $local = '0'
 $arqVersao = Join-Path $app 'VERSAO.txt'
 if (Test-Path -LiteralPath $arqVersao) { $local = (Get-Content -LiteralPath $arqVersao -Raw).Trim([char]0xFEFF).Trim() }
@@ -317,14 +318,19 @@ try {
   $espera = 30
   if ($Automatico) { $espera = 10 }
   try {
-    $remota = Ler-Texto (Invoke-WebRequest -Uri $urlVersao -UseBasicParsing -TimeoutSec $espera -Headers @{ 'Cache-Control' = 'no-cache' })
+    if ($canalTeste) {
+      $remota = Pedir-Pacote-Teste 'versao' $null
+    } else {
+      $remota = Ler-Texto (Invoke-WebRequest -Uri $urlVersao -UseBasicParsing -TimeoutSec $espera -Headers @{ 'Cache-Control' = 'no-cache' })
+    }
   } catch {
-    if ($ramo -eq 'main' -or $_.Exception.Message -notmatch '404') { throw }
+    if ($canalTeste -or $ramo -eq 'main' -or $_.Exception.Message -notmatch '404') { throw }
     # O ramo da casa ainda nao existe: segue pelo dos clientes.
     Usar-Ramo 'main'
     $remota = Ler-Texto (Invoke-WebRequest -Uri $urlVersao -UseBasicParsing -TimeoutSec $espera -Headers @{ 'Cache-Control' = 'no-cache' })
   }
 } catch {
+  if ($canalTeste) { Sair-Sem-Mudar ('  Nao consegui procurar a versao nova no servidor de testes: ' + $_.Exception.Message) }
   if ($_.Exception.Message -match '404') { Sair-Sem-Mudar "  Ainda nao ha versao publicada em github.com/$repo." }
   if ($Automatico) { Sair-Sem-Mudar "  Sem conexao com a internet agora: abrindo a versao $local, que ja esta aqui." }
   Sair-Sem-Mudar ('  Nao consegui procurar a versao nova (sem internet?): ' + $_.Exception.Message)
@@ -343,7 +349,11 @@ $tmp = Join-Path $env:TEMP ('ttcg-' + [guid]::NewGuid().ToString('N'))
 try {
   New-Item -ItemType Directory -Path $tmp | Out-Null
   $zip = Join-Path $tmp 'novo.zip'
-  Invoke-WebRequest -Uri $urlPacote -OutFile $zip -UseBasicParsing -TimeoutSec 300
+  if ($canalTeste) {
+    Pedir-Pacote-Teste 'baixar' $zip | Out-Null
+  } else {
+    Invoke-WebRequest -Uri $urlPacote -OutFile $zip -UseBasicParsing -TimeoutSec 300
+  }
   $extraido = Join-Path $tmp 'x'
   Expand-Archive -Path $zip -DestinationPath $extraido -Force
   $novo = Get-ChildItem -LiteralPath $extraido -Directory | Select-Object -First 1

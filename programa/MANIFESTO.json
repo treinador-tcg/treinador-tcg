@@ -1,15 +1,15 @@
 {
  "formato": 1,
  "produto": "treinador-tcg",
- "versao": "3.0.1",
+ "versao": "3.0.2",
  "arquivos": {
   "COMECE-AQUI.md": "37ba339c5efb26a57405adb5fd3a40aeecc228378ce78f347ed258059008f85b",
   "LICENCA-DE-USO.txt": "99e4caffb4cb66fcfc09b8e616294bf1c7494a5a8c262588aae2e744e48bf104",
-  "VERSAO.txt": "06e3fe4a7a1884d20d81cc7065ca8cfd4c394ec602c4d180ddc39bbd4f7da521",
+  "VERSAO.txt": "3fc0bf8d7ddbfe77eb4074c0b03d6567d7874a25ea4144aadea6686fcd5f6feb",
   "cartas/cartas.json": "1b21e748bb43125eebb47860688acb92b051fa2c871655c5ec89a7da9266c9c3",
   "ferramentas/abrir.ps1": "1b951a61e73faab4654c62c866acf81cbf3c0de18c3d9cdaa31554dfbe7ccfb8",
   "ferramentas/atalhos.ps1": "9eeb4da68438c1281577cfd86f22cd513871231f44a1889c0a79569ec7a7258c",
-  "ferramentas/atualizar.ps1": "58b98534cb37906c815277af1efcb544cd557fb9c579419c3ae62e01a356bdf7",
+  "ferramentas/atualizar.ps1": "643db2cd24aa003ef3493bea6b496a3f9c4e8ccdb5014f7112f9faa2a64afa9e",
   "ferramentas/captura.ps1": "bbd067b7e5ebf9386cf6f5fbc56f08795cd5f012e5e146dc2e8eb230235607d4",
   "ferramentas/iniciar.ps1": "5c3929ba857617355a5a61f435745285a153542733cd19e19e2fb7fe6dde2d9b",
   "ferramentas/instalar-node.ps1": "495bc9f1e689354cf660e33b54fa0f6e96ce0adf803ea9ec10c7cf08331001cf",
@@ -17,9 +17,9 @@
   "ferramentas/treinador.ico": "f7ae32d22399c7ad5aee99d4c4587d96337fa8d1cd6e4c9d6ff962b65bfcf5d7",
   "ferramentas/vigia.cs": "371b9529b1666177d87971ea81375a616bbfb45782020833cc94a40bcd185525",
   "ferramentas/vigia.ps1": "8ff18d868170105fd25dd69d739d5a4689da5d2a586bafb3db66c6c01871c971",
-  "package.json": "dcb1ff29605fe42ceb6daa14c402b2ccd32626700490bb8ae0f98214df2005fb",
-  "painel.html": "5f7c485856f7cb874a9d7b365f9fbb3de6e82193738ff6bcf8094c58e12ed37d",
-  "painel.mjs": "9ce4b16bc642ce272f9fff7ca8657bbaf851c7a9a8d11749c9ea96f3cdb0cbb8"
+  "package.json": "b067a4a0d6030ccfbc0ab64ae01cb458397072a325da1fa52402fa141e84676c",
+  "painel.html": "36718c487868f008fe33a124647b3acb384f959f4c851d1da9a11e4b4d6e8e99",
+  "painel.mjs": "04e0f05ffa4320ec1c3c79191b8b860aac846b9a64eb3b734d8c1864c6fe4b33"
  },
  "raiz": {
   "INICIAR TREINADOR TCG.bat": "017e61ba749976f5a59f0e467a09385ba126a72aa724df160feba468703115cd"
