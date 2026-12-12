@@ -388,9 +388,19 @@ namespace TreinadorTCG
             int xa = x0 + (w - x0) / 2;
             int folga = Math.Max(1, (int)(h * 0.006));
             int largMin = Math.Max(3, (int)(h * 0.010)), largMax = (int)(h * 0.065);
+            // Faixa clara de ponta a ponta no alto (a moldura do jogo, numa tela
+            // mais nitida ou mais clara) nao e icone: fica fora da conta das
+            // colunas e da altura (achado pela esteira no Windows, 01/12/2026).
+            bool[] faixa = new bool[yb];
+            for (int y = ya; y < yb; y++)
+            {
+                int claros = 0;
+                for (int x = xa; x < w; x++) if (Claro(px[y * w + x], 150)) claros++;
+                faixa[y] = claros * 10 > (w - xa) * 6;
+            }
             int[] col = new int[w];
             for (int x = xa; x < w; x++)
-                for (int y = ya; y < yb; y++) if (Claro(px[y * w + x], 150)) col[x]++;
+                for (int y = ya; y < yb; y++) if (!faixa[y] && Claro(px[y * w + x], 150)) col[x]++;
             List<int[]> grupos = new List<int[]>();
             int fim = -1, ini = -1, vazio = 0;
             for (int x = w - 1; x >= xa - 1; x--)
@@ -417,12 +427,28 @@ namespace TreinadorTCG
             if (fechar[1] - fechar[0] + 1 > largMax || exportar[1] - exportar[0] + 1 > largMax) return Rectangle.Empty;
             // Os dois icones ficam juntos no canto direito.
             if (fechar[1] < w - (int)(h * 0.08) || fechar[0] - exportar[1] > (int)(h * 0.06)) return Rectangle.Empty;
-            int topo = int.MaxValue, baixo = -1;
-            for (int y = ya; y < yb; y++)
-                for (int x = exportar[0]; x <= exportar[1]; x++)
-                    if (Claro(px[y * w + x], 150)) { if (y < topo) topo = y; if (y > baixo) baixo = y; }
-            if (baixo < 0) return Rectangle.Empty;
-            return new Rectangle(exportar[0], topo, exportar[1] - exportar[0] + 1, baixo - topo + 1);
+            // Altura: o trecho continuo de linhas claras com mais pontos claros
+            // (o icone). Um risco solto acima dele (a moldura) nao entra: com
+            // ele, o anel amarelo do passo 2 esticava ate o alto da tela.
+            int melhorTopo = -1, melhorBaixo = -1, melhorPeso = 0;
+            int topo = -1, baixo = -1, peso = 0, buraco = 0;
+            for (int y = ya; y <= yb; y++)
+            {
+                int n = 0;
+                if (y < yb && !faixa[y])
+                    for (int x = exportar[0]; x <= exportar[1]; x++) if (Claro(px[y * w + x], 150)) n++;
+                if (n > 0)
+                {
+                    if (topo < 0) topo = y;
+                    baixo = y; peso += n; buraco = 0;
+                    continue;
+                }
+                if (topo >= 0 && y < yb && ++buraco <= folga) continue;
+                if (topo >= 0 && peso > melhorPeso) { melhorPeso = peso; melhorTopo = topo; melhorBaixo = baixo; }
+                topo = -1; baixo = -1; peso = 0; buraco = 0;
+            }
+            if (melhorTopo < 0) return Rectangle.Empty;
+            return new Rectangle(exportar[0], melhorTopo, exportar[1] - exportar[0] + 1, melhorBaixo - melhorTopo + 1);
         }
     }
 

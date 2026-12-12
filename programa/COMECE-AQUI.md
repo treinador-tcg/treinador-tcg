@@ -2,32 +2,29 @@
 
 ## Primeira vez neste computador
 
-1. Baixe o instalador **Instalar-Treinador-TCG.exe** e abra.
-2. Se aparecer "O Windows protegeu o computador": **Mais informações →
-   Executar assim mesmo**.
-3. Clique em **Instalar** e espere (1 a 3 minutos, só na primeira vez). Não
-   pede senha de administrador. No fim, deixe marcado **Abrir o Treinador TCG
-   agora** e clique em **Concluir**.
-4. O Treinador abre numa janela própria, na tela **Ativar o Treinador TCG**.
-   Digite o código de licença que você recebeu (TTCG-XXXX-XXXX-XXXX) e clique
-   em **Ativar**. Cada código vale para um computador só.
-5. Depois:
-   - **Recebeu o pacote de alguém?** Digite a senha combinada. Pronto.
-   - **É a primeira instalação?** Escolha "Configurar este computador",
-     crie uma senha e escolha a conta do Claude ou a do ChatGPT.
-6. Na tela seguinte, clique em **Conectar meu plano do Claude** (ou
-   **Conectar minha conta do ChatGPT**). Abre uma janela: espere ela instalar
-   o que precisa e, quando o navegador abrir, entre com a sua conta e
-   autorize. O painel avisa sozinho quando a conta ficar conectada.
+1. Baixe o arquivo **Treinador TCG.zip** pelo link do e-mail da compra.
+2. Antes de extrair: botão direito no ZIP → **Propriedades** → embaixo, marque
+   **Desbloquear** → **OK**. Assim o Windows não pergunta nada ao abrir.
+3. Botão direito no ZIP → **Extrair Tudo...** → escolha a pasta
+   **Documentos** → **Extrair**.
+4. Na pasta **Treinador TCG**, dê dois cliques em **INICIAR TREINADOR TCG**.
+   Se aparecer "O Windows protegeu o computador": **Mais informações →
+   Executar assim mesmo** (só na primeira vez).
+5. Na primeira vez ele prepara o que precisa (1 a 3 minutos) e abre na tela
+   **Ativar o Treinador TCG**. Digite o código de licença que você recebeu
+   (TTCG-XXXX-XXXX-XXXX) e clique em **Ativar**. Cada código vale para um
+   computador só.
+6. Digite o seu nome (o apelido no jogo é opcional) e clique em **Concluir**.
+   Não precisa de senha nem de conta de IA: as análises são feitas pelo
+   próprio Treinador TCG.
 
-Recebeu o pacote em ZIP? Botão direito no ZIP → **Extrair Tudo**, duplo
-clique em `INICIAR TREINADOR TCG` e siga do passo 4 (nesse jeito, deixe a
-janela preta aberta enquanto usar).
+Deixe a janela preta aberta enquanto usar.
 
 ## Todo dia
 
-1. Abra pelo atalho **Treinador TCG** (Área de Trabalho ou menu Iniciar). Se
-   marcou "Abrir junto com o Windows", ele já está aberto.
+1. Abra com dois cliques em **INICIAR TREINADOR TCG**, na mesma pasta. Quem
+   usou o instalador: pelo atalho **Treinador TCG** (Área de Trabalho ou menu
+   Iniciar). Se marcou "Abrir junto com o Windows", ele já está aberto.
 2. Mudou o deck no jogo? Aba **Decks** → escolha o deck → **Exportar**.
 3. Jogue.
 4. No fim da partida, clique em **Registro de Batalha** e depois no ícone
@@ -44,23 +41,23 @@ novo. Para fechar de vez: botão direito no ícone → **Sair**.
 ## Se algo não funcionar
 
 - **A partida não apareceu:** no painel, "Colar registro ou lista" e cole (Ctrl+V).
-- **O Windows bloqueou o instalador** ("vírus detectado" ou "o controle
-  inteligente de aplicativos bloqueou"): o instalador ainda está em análise
-  pela Microsoft. Use o pacote ZIP: no site do Treinador, **Code → Download
-  ZIP**, extraia e abra o **INICIAR TREINADOR TCG**.
+- **O Windows não deixa abrir o INICIAR** (sem o botão "Executar assim
+  mesmo"): apague a pasta extraída, faça o passo 2 (Desbloquear) no ZIP e
+  extraia de novo.
 - **O aviso amarelo não apareceu:** ele só aparece com o Treinador aberto e o
-  jogo na frente. Confira em Configurações → **Fim da partida**.
+  jogo na frente. Confira em **Minha conta** → **Fim da partida**.
 - **O painel perguntou "Era um registro de batalha?":** clique em "Sim". Ele aprende.
-- **Esqueci a senha:** veja "Esqueci a senha" na tela de entrada.
-- **"Limite de uso":** a sua conta do Claude ou do ChatGPT chegou ao limite
-  por agora. As análises voltam sozinhas quando renovar.
-- **"Não está conectado":** em Configurações (ou Minha conta), clique em
-  Conectar e siga a janela.
+- **"Você usou as análises deste mês":** as partidas novas ficam guardadas
+  na fila e são analisadas sozinhas quando o saldo voltar, no dia 1º.
+- **A análise não começa:** o Treinador TCG precisa de internet para
+  analisar. Sem conexão, a partida fica guardada e a análise segue sozinha
+  quando a internet voltar.
 - **Pede para confirmar a licença:** conecte o computador à internet e
   clique em **Confirmar agora**.
 - **Atualizar:** não precisa fazer nada. Toda vez que você abre o Treinador
   TCG, ele confere se há versão nova e instala sozinho.
-- **Algo estranho que não some:** instale de novo por cima com o
-  instalador. Partidas, senhas e licença continuam.
-- **Desinstalar:** Configurações do Windows → Aplicativos instalados →
-  Treinador TCG → Desinstalar. Ele pergunta se apaga também as partidas.
+- **Algo estranho que não some:** baixe o ZIP de novo e extraia na mesma
+  pasta, por cima. Partidas e licença continuam.
+- **Desinstalar:** feche o Treinador TCG e apague a pasta Treinador TCG (as
+  partidas vão junto). Quem usou o instalador: Configurações do Windows →
+  Aplicativos instalados → Treinador TCG → Desinstalar.

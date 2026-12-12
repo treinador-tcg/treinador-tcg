@@ -51,6 +51,58 @@ function Criar-Atalho([string]$arquivo, [string]$pastaApp) {
   $lnk.Save()
 }
 
+# Entrega pelo ZIP (TTCG-29, Fase 3; Wilson, 09/12/2026: "Pode seguir com sua
+# sugestao"): cria o atalho Treinador TCG na Area de Trabalho e no menu
+# Iniciar, onde ainda nao houver um com esse nome (o de outra copia do
+# Treinador, como a do instalador, fica como esta). Devolve quantos criou.
+function Criar-Atalhos-Do-Zip([string]$pastaApp) {
+  $criados = 0
+  $lugares = @()
+  try { $lugares += [Environment]::GetFolderPath('Desktop') } catch {}
+  try { $lugares += [Environment]::GetFolderPath('Programs') } catch {}
+  foreach ($lugar in $lugares) {
+    if (-not $lugar -or -not (Test-Path -LiteralPath $lugar)) { continue }
+    $arq = Sob $lugar $script:ATALHO_NOME
+    if (Test-Path -LiteralPath $arq) { continue }
+    try { Criar-Atalho $arq $pastaApp; $criados++ } catch {}
+  }
+  return $criados
+}
+
+# O instalador anota no registro a pasta onde pos o Treinador (InstallLocation,
+# a pasta acima de programa). Num PC com o instalador e uma copia do ZIP em
+# outra pasta (a versao de teste do Wilson, ou quem extraiu o ZIP depois de
+# instalar), so a copia instalada mexe no que e dela: o atalho Treinador TCG,
+# a versao em "Aplicativos instalados" e o "Abrir junto com o Windows".
+# Devolve 'esta' (esta copia e a instalada), 'outra' (o instalador pos o
+# Treinador em outra pasta) ou 'nenhuma' (sem instalador).
+function Copia-Do-Instalador([string]$pastaApp, [string]$chave = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\TreinadorTCG') {
+  try {
+    if (-not (Test-Path -LiteralPath $chave)) { return 'nenhuma' }
+    $onde = [string](Get-ItemProperty -Path $chave -ErrorAction Stop).InstallLocation
+    # Sem a pasta anotada (o instalador sempre anota): como antes, e a instalada.
+    if (-not $onde) { return 'esta' }
+    $a = [System.IO.Path]::GetFullPath($onde).TrimEnd('\', '/')
+    $b = [System.IO.Path]::GetFullPath((Split-Path -Parent $pastaApp)).TrimEnd('\', '/')
+    if ([string]::Equals($a, $b, [System.StringComparison]::OrdinalIgnoreCase)) { return 'esta' }
+    return 'outra'
+  } catch {
+    return 'esta'
+  }
+}
+
+# Abre o Treinador desta pasta pelo mesmo comando do atalho (sem janela).
+# Devolve $true se conseguiu.
+function Abrir-Sem-Janela([string]$pastaApp) {
+  try {
+    $c = Comando-Abrir $pastaApp
+    Start-Process -FilePath $c.Programa -ArgumentList $c.Argumentos -WindowStyle Hidden -ErrorAction Stop | Out-Null
+    return $true
+  } catch {
+    return $false
+  }
+}
+
 # Lugares onde ficam os atalhos do Treinador (inclusive os fixados).
 function Lugares-Atalhos {
   $lugares = @()

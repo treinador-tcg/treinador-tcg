@@ -8,9 +8,11 @@
 #    (quando abre junto com o Windows) nao abre o painel, so o icone.
 #  - pelo "INICIAR TREINADOR TCG.bat" (pacote ZIP): janela preta, como antes.
 # Passos:
-#  1) Arruma a pasta de versoes antigas, se precisar.
+#  1) Deixa a pasta do programa oculta e tira a marca "veio da internet".
 #  2) Baixa o Node.js na primeira vez (o atualizador usa o Node para conferir
-#     a assinatura das versoes novas).
+#     a assinatura das versoes novas). Depois, uma vez por semana, prepara
+#     escondido a versao LTS mais nova, se houver, e troca na abertura
+#     seguinte (TTCG-25: o Node.js recebe as correcoes de seguranca).
 #  3) Confere se ha versao nova e instala sozinho (sem internet, abre a
 #     versao que ja esta aqui e tenta de novo na proxima vez).
 #  4) Abre o painel. Se o painel pedir (botao "Atualizar agora"), atualiza e
@@ -42,6 +44,11 @@ $CHAVE_INSTALADOR = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\T
 # Atalhos sem o Treinador TCG.exe (Linha-Abrir, Atualizar-Atalhos).
 $atalhos = Join-Path $ferramentas 'atalhos.ps1'
 if (Test-Path -LiteralPath $atalhos) { . $atalhos }
+# Esta copia e a que o instalador pos? ('esta', 'outra' ou 'nenhuma'; ver
+# atalhos.ps1). Uma copia ao lado da instalada nao mexe no que e dela.
+$copiaDoInstalador = 'nenhuma'
+if (Test-Path -LiteralPath $CHAVE_INSTALADOR) { $copiaDoInstalador = 'esta' }
+if (Get-Command Copia-Do-Instalador -ErrorAction SilentlyContinue) { $copiaDoInstalador = Copia-Do-Instalador $app }
 
 try { $Host.UI.RawUI.WindowTitle = 'Treinador TCG' } catch {}
 
@@ -89,7 +96,10 @@ function Preparar-Bandeja {
   $procurar = New-Object System.Windows.Forms.ToolStripMenuItem((T 'Procurar vers\u00e3o nova'))
   $procurar.add_Click({ Abrir-Janela '#/ajuda/procurar' })
   [void]$m.Items.Add($procurar)
-  if ((Test-Path -LiteralPath $lancador) -or (Test-Path -LiteralPath $CHAVE_INSTALADOR)) {
+  # Quem instalou pelo ZIP tambem (o atalho sem o .exe, ver atalhos.ps1).
+  # Uma copia ao lado da instalada nao (o "Abrir junto" e da instalada).
+  $podeLigar = ($copiaDoInstalador -ne 'outra') -and ((Test-Path -LiteralPath $lancador) -or ($copiaDoInstalador -eq 'esta') -or ((-not $desenvolvimento) -and (Get-Command Linha-Abrir -ErrorAction SilentlyContinue)))
+  if ($podeLigar) {
     [void]$m.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
     $ligar = New-Object System.Windows.Forms.ToolStripMenuItem((T 'Abrir junto com o Windows'))
     $ligar.Checked = Liga-Com-Windows
@@ -273,9 +283,10 @@ function Rodar-Painel-Na-Bandeja {
 }
 
 # A versao que aparece em "Aplicativos instalados" acompanha as atualizacoes.
+# So a copia que o instalador pos (uma copia do ZIP ao lado nao mexe).
 function Anotar-Versao-Instalada {
   try {
-    if (-not (Test-Path -LiteralPath $CHAVE_INSTALADOR)) { return }
+    if ($copiaDoInstalador -ne 'esta') { return }
     $v = (Get-Content -LiteralPath (Join-Path $app 'VERSAO.txt') -Raw).Trim([char]0xFEFF).Trim()
     Set-ItemProperty -Path $CHAVE_INSTALADOR -Name 'DisplayVersion' -Value $v
     # Abrir junto com o Windows: aponta para o lugar atual do atalho.
@@ -405,23 +416,30 @@ if (-not (Test-Path -LiteralPath (Join-Path $app 'painel.mjs'))) {
   Falhar @('A pasta "programa" esta incompleta. Extraia o ZIP inteiro de novo.')
 }
 
-# Versoes ate a 1.1.x guardavam tudo solto na pasta de cima: arruma uma vez.
-$legado = @('painel.mjs', 'dados', 'runtime', 'INICIAR-PAINEL.bat', 'VERSAO.txt') | Where-Object { Test-Path -LiteralPath (Join-Path $topo $_) }
-if ($legado -and -not $desenvolvimento) {
-  if ((Rodar-Script (Join-Path $ferramentas 'migrar.ps1') '') -ne 0) {
-    Falhar @('N\u00e3o consegui arrumar a pasta da vers\u00e3o antiga.', 'Abra de novo pelo INICIAR TREINADOR TCG para ver os detalhes.')
-  }
-}
-
 if (-not $desenvolvimento) {
   # Pasta do programa oculta: na pasta de cima aparece so o INICIAR.
   try {
     $pasta = Get-Item -LiteralPath $app -Force
     $pasta.Attributes = $pasta.Attributes -bor [System.IO.FileAttributes]::Hidden
   } catch {}
-  # O ATUALIZAR das versoes ate a 1.7.x nao e mais preciso: agora e automatico.
-  $velho = Join-Path $topo 'ATUALIZAR.bat'
-  if (Test-Path -LiteralPath $velho) { try { Remove-Item -LiteralPath $velho -Force } catch {} }
+  # Pacote ZIP baixado da internet: o Windows marca cada arquivo extraido como
+  # "veio da internet" e pergunta antes de abrir o INICIAR. Quem abriu uma vez
+  # ja aceitou: tira a marca do INICIAR e dos arquivos do programa para o aviso
+  # nao voltar (TTCG-29, Fase 3, "Entrega pelo ZIP"). So trabalha se o INICIAR
+  # ainda tiver a marca (as partidas e o Node.js ficam de fora: nao vieram da
+  # internet pelo ZIP).
+  $iniciarBat = Join-Path $topo 'INICIAR TREINADOR TCG.bat'
+  if (Get-Item -LiteralPath $iniciarBat -Stream 'Zone.Identifier' -ErrorAction SilentlyContinue) {
+    try {
+      Unblock-File -LiteralPath $iniciarBat -ErrorAction SilentlyContinue
+      Get-ChildItem -LiteralPath $app -Force -ErrorAction SilentlyContinue |
+        Where-Object { @('dados', 'runtime') -notcontains $_.Name } |
+        ForEach-Object {
+          if ($_.PSIsContainer) { Get-ChildItem -LiteralPath $_.FullName -Recurse -File -Force -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue }
+          else { Unblock-File -LiteralPath $_.FullName -ErrorAction SilentlyContinue }
+        }
+    } catch {}
+  }
   # Atalho antigo que estava aberto durante a atualizacao (atualizar.ps1).
   Get-ChildItem -LiteralPath $app -Filter '*.antigo' -Force -ErrorAction SilentlyContinue | ForEach-Object {
     try { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop } catch {}
@@ -431,6 +449,12 @@ if (-not $desenvolvimento) {
   if (Get-Command Atualizar-Atalhos -ErrorAction SilentlyContinue) {
     try { $null = Atualizar-Atalhos $app $CHAVE_LIGAR $NOME_LIGAR } catch {}
   }
+}
+
+# Node.js novo preparado na semana (instalar-node.ps1 -Preparar): troca antes
+# de abrir o painel. Se nao der (arquivo em uso), fica o atual.
+if (-not $desenvolvimento -and (Test-Path -LiteralPath (Join-Path $app 'runtime\node-nova\node.exe'))) {
+  $null = Rodar-Script (Join-Path $ferramentas 'instalar-node.ps1') '-Trocar'
 }
 
 # Motor do programa: o Node.js baixado aqui ou o do computador (20 ou mais).
@@ -460,6 +484,38 @@ if (-not $node) {
   Write-Host ''
 }
 
+# Primeira abertura pelo ZIP (TTCG-29, Fase 3, "Entrega pelo ZIP"; Wilson,
+# 09/12/2026: "Pode seguir com sua sugestao"): cria o atalho Treinador TCG na
+# Area de Trabalho e no menu Iniciar e passa para o jeito sem janela preta (o
+# icone ao lado do relogio), fechando esta janela. Uma vez so (marca em
+# dados): depois, quem abre pelo INICIAR ve a janela preta, que mostra os
+# detalhes quando algo da errado; no dia a dia, o atalho abre sem ela.
+if (-not $Bandeja -and -not $desenvolvimento -and (Get-Command Abrir-Sem-Janela -ErrorAction SilentlyContinue)) {
+  $marcaAtalhos = Join-Path $app 'dados\atalhos-criados.txt'
+  if (-not (Test-Path -LiteralPath $marcaAtalhos)) {
+    $criados = 0
+    # Ao lado da instalada, o atalho Treinador TCG e o dela.
+    if ($copiaDoInstalador -ne 'outra') { try { $criados = Criar-Atalhos-Do-Zip $app } catch {} }
+    try {
+      New-Item -ItemType Directory -Path (Join-Path $app 'dados') -Force | Out-Null
+      Set-Content -LiteralPath $marcaAtalhos -Value ((Get-Date -Format s) + ' atalhos criados: ' + $criados)
+    } catch {}
+    if (Abrir-Sem-Janela $app) {
+      # So fecha esta janela quando o jeito sem janela abriu de fato (ele cria
+      # a trava de "um Treinador so por vez"); se nao abrir em 30 segundos
+      # (antivirus, Windows sem o conhost), segue aqui na janela preta.
+      $abriu = $false
+      for ($i = 0; $i -lt 60 -and -not $abriu; $i++) {
+        Start-Sleep -Milliseconds 500
+        $trava = $null
+        try { $abriu = [System.Threading.Mutex]::TryOpenExisting('Local\TreinadorTCG-Bandeja', [ref]$trava) } catch {}
+        if ($trava) { $trava.Dispose() }
+      }
+      if ($abriu) { exit 0 }
+    }
+  }
+}
+
 if (-not $JaAtualizou) {
   if (Atualizar-Agora) { Abrir-De-Novo }
 }
@@ -481,6 +537,22 @@ if ($Bandeja) {
 }
 $painel = Join-Path $app 'painel.mjs'
 $jaReparou = [bool]$JaReparou
+# O Node.js do programa em dia (TTCG-25): uma vez por semana, escondido e sem
+# atrasar a abertura, confere se ha versao LTS mais nova e deixa pronta para a
+# proxima abertura. So o Node.js baixado aqui (o do computador e da pessoa).
+if (-not $desenvolvimento -and $env:TTCG_SEM_ATUALIZAR -ne '1' -and $node -eq (Join-Path $app 'runtime\node\node.exe')) {
+  $marcaNode = Join-Path $app 'dados\node-conferido.txt'
+  $conferirNode = $true
+  try {
+    if ((Test-Path -LiteralPath $marcaNode) -and ((Get-Date) - (Get-Item -LiteralPath $marcaNode).LastWriteTime).TotalDays -lt 7) { $conferirNode = $false }
+  } catch {}
+  if ($conferirNode) {
+    try {
+      $argumentosNode = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $ferramentas 'instalar-node.ps1') + '" -Preparar'
+      $null = Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList $argumentosNode -WindowStyle Hidden -PassThru
+    } catch {}
+  }
+}
 if (-not $Bandeja) {
   Write-Host '  Esta janela fica minimizada na barra de tarefas enquanto o painel roda.'
   Write-Host ''

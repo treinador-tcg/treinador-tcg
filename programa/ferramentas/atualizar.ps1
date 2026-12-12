@@ -9,7 +9,9 @@
 # MANIFESTO.json dele tem de ser o que o servidor de licencas confirma para
 # aquela versao (resposta assinada), e cada arquivo tem de bater com o
 # manifesto. Pacote que nao e oficial ou veio alterado nao entra. -Reparar baixa de novo a versao publicada mesmo se for a mesma
-# (arquivos alterados ou danificados).
+# (arquivos alterados ou danificados). Nada do pacote baixado roda antes de
+# ele passar na conferencia (TTCG-25): se o painel instalado nao consegue
+# conferir no reparo, este script confere sozinho (Conferir-Sem-Rodar).
 # Codigos de saida: 10 = instalou (so no -Automatico);
 # 0 = nada a fazer ou sem internet; 1 = erro (so no modo manual).
 param([switch]$Automatico, [switch]$Reparar)
@@ -107,6 +109,148 @@ function Conferir-Pacote($painel, $pastaNova) {
   }
 }
 
+# Servidor de licencas e chave publica oficiais: os mesmos de
+# src/licenca.mjs (um teste confere que andam juntos).
+$SERVIDOR_LICENCAS = 'https://script.google.com/macros/s/AKfycbz4u5mG0xMKg36fSJa3QmYoOJmTnP3qGjpXQmYNkVTCuLXe-WHv9kbRK6OuIb08pT0/exec'
+$CHAVE_PUBLICA = @'
+-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqwn94cPGQsQzSMsR8eas
+C+duApjiuNrbJTqz7xHfeXG5YkE9ftlqiChbyZf4+GqjlAZQD+B9LHQ/Jpie1XOM
+GTDjmc35kIsTBi4P/zeDazYmJbqcxYEkW7wCEXvg+pWyGqHnqqqqX4xrbcfvsXuA
+KHcG+r7gakKYFVVHkMtDA/ndKmf9Z2xrgTlqjw5RRPothHa0oPPkWKsi1Ypjluwl
+W3pLnUbnMCgpIb/qszkdT3NKB/yS6+DrhH+RZxJnjyxtNmKO0m+PMbTOS5x24MF8
+rC2OcW52F+dNfpAxeAdhfa8HrneVOzZOnVDg68CT1NMahJ0BAOXVL/n55Yoatvyd
+sQIDAQAB
+-----END PUBLIC KEY-----
+'@
+
+# Um elemento DER (tag, onde comeca o conteudo, tamanho).
+function Ler-Der([byte[]]$b, [int]$i, [int]$tagEsperada) {
+  if ($b[$i] -ne $tagEsperada) { throw 'chave publica em formato desconhecido' }
+  $i++
+  $t = [int]$b[$i]
+  $i++
+  if ($t -band 0x80) {
+    $n = $t -band 0x7F
+    $t = 0
+    for ($k = 0; $k -lt $n; $k++) { $t = ($t * 256) + [int]$b[$i]; $i++ }
+  }
+  return @($i, $t)
+}
+
+function Pedaco([byte[]]$b, [int]$inicio, [int]$tamanho) {
+  $r = New-Object byte[] $tamanho
+  [Array]::Copy($b, $inicio, $r, 0, $tamanho)
+  return ,$r
+}
+
+# Chave RSA a partir do PEM (SubjectPublicKeyInfo), sem depender da versao do
+# .NET: SEQUENCE { SEQUENCE algoritmo, BIT STRING { SEQUENCE { n, e } } }.
+function Chave-Rsa([string]$pem) {
+  $der = [Convert]::FromBase64String(($pem -replace '-----[^-]+-----', '' -replace '\s', ''))
+  $spki = Ler-Der $der 0 0x30
+  $alg = Ler-Der $der $spki[0] 0x30
+  $bits = Ler-Der $der ($alg[0] + $alg[1]) 0x03
+  $seq = Ler-Der $der ($bits[0] + 1) 0x30
+  $n = Ler-Der $der $seq[0] 0x02
+  $e = Ler-Der $der ($n[0] + $n[1]) 0x02
+  $inicio = $n[0]
+  $tamanho = $n[1]
+  while ($tamanho -gt 1 -and $der[$inicio] -eq 0) { $inicio++; $tamanho-- }
+  $p = New-Object System.Security.Cryptography.RSAParameters
+  $p.Modulus = Pedaco $der $inicio $tamanho
+  $p.Exponent = Pedaco $der $e[0] $e[1]
+  $rsa = New-Object System.Security.Cryptography.RSACryptoServiceProvider
+  $rsa.ImportParameters($p)
+  return $rsa
+}
+
+function Assinatura-Confere($texto, $assinatura, $pem) {
+  try {
+    $rsa = Chave-Rsa $pem
+    $dados = [System.Text.Encoding]::UTF8.GetBytes([string]$texto)
+    $sig = [Convert]::FromBase64String([string]$assinatura)
+    try {
+      return $rsa.VerifyData($dados, $sig, [System.Security.Cryptography.HashAlgorithmName]::SHA256, [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
+    } catch {
+      return $rsa.VerifyData($dados, 'SHA256', $sig)
+    }
+  } catch {
+    return $false
+  }
+}
+
+function Sha256-Arquivo($arquivo) {
+  return (Get-FileHash -Algorithm SHA256 -LiteralPath $arquivo).Hash.ToLower()
+}
+
+# Confere o pacote baixado sem rodar nada dele (TTCG-25): pergunta ao
+# servidor de licencas o manifesto oficial da versao (resposta assinada),
+# confere a assinatura com a chave publica e compara o SHA-256 de cada
+# arquivo, como o painel faz. Devolve 0 = oficial e inteiro; 3 = recusado;
+# 4 = sem conexao com o servidor de licencas.
+function Conferir-Sem-Rodar($pastaNova) {
+  $servidor = $SERVIDOR_LICENCAS
+  $chave = $CHAVE_PUBLICA
+  # So numa construcao de teste (segredos-teste.json na pasta de cima), como
+  # a origem de teste: o servidor e a chave dos testes automaticos.
+  if (Test-Path -LiteralPath (Join-Path $topo 'segredos-teste.json')) {
+    if ($env:TTCG_LICENCA_URL) { $servidor = $env:TTCG_LICENCA_URL }
+    if ($env:TTCG_LICENCA_CHAVE) { $chave = $env:TTCG_LICENCA_CHAVE }
+  }
+  $arqVersaoNova = Join-Path $pastaNova 'VERSAO.txt'
+  if (-not (Test-Path -LiteralPath $arqVersaoNova)) { return 3 }
+  $versaoNova = (Get-Content -LiteralPath $arqVersaoNova -Raw).Trim([char]0xFEFF).Trim()
+  $nonce = [guid]::NewGuid().ToString('N')
+  $junta = '?'
+  if ($servidor.Contains('?')) { $junta = '&' }
+  $url = $servidor + $junta + 'acao=versao&licenca=&maquina=&versao=' + [uri]::EscapeDataString($local) + '&nonce=' + $nonce + '&alvo=' + [uri]::EscapeDataString($versaoNova)
+  try {
+    $corpo = (Ler-Texto (Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 30)) | ConvertFrom-Json
+  } catch {
+    return 4
+  }
+  if (-not $corpo -or -not ($corpo.texto -is [string]) -or -not ($corpo.assinatura -is [string])) { return 4 }
+  if (-not (Assinatura-Confere $corpo.texto $corpo.assinatura $chave)) { return 4 }
+  try { $d = $corpo.texto | ConvertFrom-Json } catch { return 4 }
+  if ($d.acao -ne 'versao' -or $d.nonce -ne $nonce) { return 4 }
+  if ($d.ok -ne $true -or $d.alvo -ne $versaoNova -or -not ([string]$d.manifesto -match '^[0-9a-f]{64}$')) {
+    Write-Host '  O servidor de licencas nao confirma esta versao.'
+    return 3
+  }
+  $arqManifesto = Join-Path $pastaNova 'MANIFESTO.json'
+  if (-not (Test-Path -LiteralPath $arqManifesto)) { return 3 }
+  if ((Sha256-Arquivo $arqManifesto) -ne $d.manifesto) {
+    Write-Host '  O manifesto nao e o oficial desta versao.'
+    return 3
+  }
+  try {
+    $m = ([System.Text.Encoding]::UTF8.GetString([System.IO.File]::ReadAllBytes($arqManifesto))).Trim([char]0xFEFF) | ConvertFrom-Json
+  } catch {
+    return 3
+  }
+  if ($m.formato -ne 1 -or $m.produto -ne 'treinador-tcg' -or $m.versao -ne $versaoNova -or -not $m.arquivos) { return 3 }
+  $alterados = 0
+  foreach ($a in $m.arquivos.PSObject.Properties) {
+    $rel = [string]$a.Name
+    $partes = $rel -split '/'
+    if (-not $rel -or $rel -match '[\\:]' -or $rel.StartsWith('/') -or ($partes | Where-Object { $_ -eq '' -or $_ -eq '.' -or $_ -eq '..' })) { return 3 }
+    $arq = Join-Path $pastaNova ($partes -join '\')
+    if (-not (Test-Path -LiteralPath $arq) -or (Sha256-Arquivo $arq) -ne ([string]$a.Value).ToLower()) { $alterados++ }
+  }
+  foreach ($a in $m.raiz.PSObject.Properties) {
+    if ($atalhos -notcontains $a.Name) { return 3 }
+    $arq = Join-Path (Split-Path -Parent $pastaNova) $a.Name
+    if (-not (Test-Path -LiteralPath $arq) -or (Sha256-Arquivo $arq) -ne ([string]$a.Value).ToLower()) { $alterados++ }
+  }
+  if ($alterados -gt 0) {
+    Write-Host ('  Pacote recusado: ' + $alterados + ' arquivo(s) diferente(s) do oficial.')
+    return 3
+  }
+  Write-Host "  Pacote oficial conferido (versao $versaoNova)."
+  return 0
+}
+
 function Sair-Sem-Mudar($texto) {
   if ($texto) { Write-Host $texto }
   if ($Automatico) { exit 0 }
@@ -120,6 +264,36 @@ if ((Test-Path -LiteralPath (Join-Path $topo '.git')) -or (Test-Path -LiteralPat
 }
 
 $repo = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'repositorio.txt') -Raw).Trim([char]0xFEFF).Trim()
+# Canal de atualizacao (E5 do TTCG-29): licenca de administrador (os PCs da
+# casa) recebe cada versao primeiro, pelo ramo "casa"; os clientes, pelo
+# "main", em ate 4 horas. Quem grava o canal e o painel, pela licenca.
+$ramo = 'main'
+$arqCanal = Join-Path $app 'dados\canal.txt'
+if (Test-Path -LiteralPath $arqCanal) {
+  try {
+    if ((Get-Content -LiteralPath $arqCanal -Raw).Trim([char]0xFEFF).Trim() -eq 'casa') { $ramo = 'casa' }
+  } catch {}
+}
+# So nos testes automaticos (TTCG-17): baixa de um servidor local em vez do
+# GitHub, com os mesmos ramos. Vale apenas numa construcao de teste, que deixa
+# segredos-teste.json na pasta de cima; o pacote publicado nunca tem esse
+# arquivo. Mesmo assim o pacote baixado passa pela conferencia de sempre
+# (servidor de licencas).
+$origemTeste = $null
+if ($env:TTCG_ORIGEM_TESTE -and (Test-Path -LiteralPath (Join-Path $topo 'segredos-teste.json'))) {
+  $origemTeste = $env:TTCG_ORIGEM_TESTE.TrimEnd('/')
+}
+function Usar-Ramo($r) {
+  $script:ramo = $r
+  if ($script:origemTeste) {
+    $script:urlVersao = "$script:origemTeste/$r/programa/VERSAO.txt"
+    $script:urlPacote = "$script:origemTeste/$r.zip"
+  } else {
+    $script:urlVersao = "https://raw.githubusercontent.com/$repo/$r/programa/VERSAO.txt"
+    $script:urlPacote = "https://github.com/$repo/archive/refs/heads/$r.zip"
+  }
+}
+Usar-Ramo $ramo
 $local = '0'
 $arqVersao = Join-Path $app 'VERSAO.txt'
 if (Test-Path -LiteralPath $arqVersao) { $local = (Get-Content -LiteralPath $arqVersao -Raw).Trim([char]0xFEFF).Trim() }
@@ -142,7 +316,14 @@ Write-Host '  Procurando versao nova...'
 try {
   $espera = 30
   if ($Automatico) { $espera = 10 }
-  $remota = Ler-Texto (Invoke-WebRequest -Uri "https://raw.githubusercontent.com/$repo/main/programa/VERSAO.txt" -UseBasicParsing -TimeoutSec $espera -Headers @{ 'Cache-Control' = 'no-cache' })
+  try {
+    $remota = Ler-Texto (Invoke-WebRequest -Uri $urlVersao -UseBasicParsing -TimeoutSec $espera -Headers @{ 'Cache-Control' = 'no-cache' })
+  } catch {
+    if ($ramo -eq 'main' -or $_.Exception.Message -notmatch '404') { throw }
+    # O ramo da casa ainda nao existe: segue pelo dos clientes.
+    Usar-Ramo 'main'
+    $remota = Ler-Texto (Invoke-WebRequest -Uri $urlVersao -UseBasicParsing -TimeoutSec $espera -Headers @{ 'Cache-Control' = 'no-cache' })
+  }
 } catch {
   if ($_.Exception.Message -match '404') { Sair-Sem-Mudar "  Ainda nao ha versao publicada em github.com/$repo." }
   if ($Automatico) { Sair-Sem-Mudar "  Sem conexao com a internet agora: abrindo a versao $local, que ja esta aqui." }
@@ -162,7 +343,7 @@ $tmp = Join-Path $env:TEMP ('ttcg-' + [guid]::NewGuid().ToString('N'))
 try {
   New-Item -ItemType Directory -Path $tmp | Out-Null
   $zip = Join-Path $tmp 'novo.zip'
-  Invoke-WebRequest -Uri "https://github.com/$repo/archive/refs/heads/main.zip" -OutFile $zip -UseBasicParsing -TimeoutSec 300
+  Invoke-WebRequest -Uri $urlPacote -OutFile $zip -UseBasicParsing -TimeoutSec 300
   $extraido = Join-Path $tmp 'x'
   Expand-Archive -Path $zip -DestinationPath $extraido -Force
   $novo = Get-ChildItem -LiteralPath $extraido -Directory | Select-Object -First 1
@@ -181,11 +362,13 @@ try {
 
   # So entra pacote oficial e inteiro. Quem confere e o painel instalado
   # (perguntando ao servidor de licencas). No reparo, se o painel instalado
-  # estiver danificado demais para conferir, o proprio pacote baixado confere
-  # (tambem perguntando ao servidor).
+  # nao consegue conferir (danificado, sem o Node.js), este script confere
+  # sozinho, sem rodar nada do pacote baixado (TTCG-25; ate a 2.6.38 quem
+  # conferia era o painel do proprio pacote baixado). Sem conexao com o
+  # servidor de licencas (4), nao instala.
   $conferencia = Conferir-Pacote (Join-Path $app 'painel.mjs') $novoApp
-  if ($Reparar -and $conferencia -ne 0 -and $conferencia -ne 3) {
-    $conferencia = Conferir-Pacote (Join-Path $novoApp 'painel.mjs') $novoApp
+  if ($Reparar -and $conferencia -ne 0 -and $conferencia -ne 3 -and $conferencia -ne 4) {
+    $conferencia = Conferir-Sem-Rodar $novoApp
   }
   if ($conferencia -ne 0) {
     if ($conferencia -eq 4) { throw 'sem conexao com o servidor de licencas para conferir o pacote' }
@@ -219,8 +402,6 @@ try {
   Sair-Sem-Mudar ('  Nao consegui atualizar: ' + $_.Exception.Message)
 }
 
-# Arruma restos de versoes antigas (inclusive o ATUALIZAR, que nao e mais preciso).
-try { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'migrar.ps1') | Out-Null } catch {}
 try { (Get-Item -LiteralPath $app -Force).Attributes = 'Directory, Hidden' } catch {}
 
 Write-Host "  Pronto! Versao $baixada instalada. Partidas, senhas e licenca continuam iguais."
