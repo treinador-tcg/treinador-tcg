@@ -1,10 +1,10 @@
 {
  "formato": 1,
  "produto": "treinador-tcg",
- "versao": "3.0.4",
+ "versao": "3.0.5",
  "arquivos": {
   "LICENCA-DE-USO.txt": "99e4caffb4cb66fcfc09b8e616294bf1c7494a5a8c262588aae2e744e48bf104",
-  "VERSAO.txt": "224dbe2e4ea610ff39a61ccdc0af85c31a309ff1e19336b0448ccef9766a2c94",
+  "VERSAO.txt": "3da4414b24923430a97c932c0597fd5ebc9d126ae188181054b348d2a8559870",
   "cartas/cartas.json": "1b21e748bb43125eebb47860688acb92b051fa2c871655c5ec89a7da9266c9c3",
   "ferramentas/abrir.ps1": "1b951a61e73faab4654c62c866acf81cbf3c0de18c3d9cdaa31554dfbe7ccfb8",
   "ferramentas/atalhos.ps1": "9eeb4da68438c1281577cfd86f22cd513871231f44a1889c0a79569ec7a7258c",
@@ -16,9 +16,9 @@
   "ferramentas/treinador.ico": "f7ae32d22399c7ad5aee99d4c4587d96337fa8d1cd6e4c9d6ff962b65bfcf5d7",
   "ferramentas/vigia.cs": "371b9529b1666177d87971ea81375a616bbfb45782020833cc94a40bcd185525",
   "ferramentas/vigia.ps1": "8ff18d868170105fd25dd69d739d5a4689da5d2a586bafb3db66c6c01871c971",
-  "package.json": "bae2b4a8566964cd3b26e3520b49ba6c8e664d048c04209c89b68139a2c5dc0e",
-  "painel.html": "3c2c900f7ffef1e06cb0de289c63ede95a207b66f933d46ed21a0c954b76e1fc",
-  "painel.mjs": "21de440b62cf8edab44bf3ba19fb1a177207335e1d70871d1b22e61c5bcc09af"
+  "package.json": "4fbdb070f6a58beb9387b2c41bf10d9ae0cd5fc0279e9d12f39b2d99b19a257b",
+  "painel.html": "895d7950c9dfd2e9339eee8d6128968d246ed2e67917cc3b6eab5b2d7d3f2c29",
+  "painel.mjs": "f7b9d5d0b1f0b62bca903c41c64d4263e103a8b16d572616325b250bce3616de"
  },
  "raiz": {
   "INICIAR TREINADOR TCG.bat": "017e61ba749976f5a59f0e467a09385ba126a72aa724df160feba468703115cd"
