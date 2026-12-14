@@ -1,10 +1,10 @@
 {
  "formato": 1,
  "produto": "treinador-tcg",
- "versao": "3.0.5",
+ "versao": "3.0.6",
  "arquivos": {
   "LICENCA-DE-USO.txt": "99e4caffb4cb66fcfc09b8e616294bf1c7494a5a8c262588aae2e744e48bf104",
-  "VERSAO.txt": "3da4414b24923430a97c932c0597fd5ebc9d126ae188181054b348d2a8559870",
+  "VERSAO.txt": "21d493e8ecb5556975bc8214a308bb26c080daaed989b2564fd9d83d6782a3f6",
   "cartas/cartas.json": "1b21e748bb43125eebb47860688acb92b051fa2c871655c5ec89a7da9266c9c3",
   "ferramentas/abrir.ps1": "1b951a61e73faab4654c62c866acf81cbf3c0de18c3d9cdaa31554dfbe7ccfb8",
   "ferramentas/atalhos.ps1": "9eeb4da68438c1281577cfd86f22cd513871231f44a1889c0a79569ec7a7258c",
@@ -13,12 +13,18 @@
   "ferramentas/iniciar.ps1": "5c3929ba857617355a5a61f435745285a153542733cd19e19e2fb7fe6dde2d9b",
   "ferramentas/instalar-node.ps1": "495bc9f1e689354cf660e33b54fa0f6e96ce0adf803ea9ec10c7cf08331001cf",
   "ferramentas/repositorio.txt": "e67d34111ad52915a4a5f6dba5ad2007c9ac174de2765fa705b650ccff8716d3",
-  "ferramentas/treinador.ico": "f7ae32d22399c7ad5aee99d4c4587d96337fa8d1cd6e4c9d6ff962b65bfcf5d7",
+  "ferramentas/treinador.ico": "8a52185d23c4118bcb1f50d6f37d28abac028f6baf5afb956392005646c1b6c1",
   "ferramentas/vigia.cs": "371b9529b1666177d87971ea81375a616bbfb45782020833cc94a40bcd185525",
   "ferramentas/vigia.ps1": "8ff18d868170105fd25dd69d739d5a4689da5d2a586bafb3db66c6c01871c971",
-  "package.json": "4fbdb070f6a58beb9387b2c41bf10d9ae0cd5fc0279e9d12f39b2d99b19a257b",
-  "painel.html": "895d7950c9dfd2e9339eee8d6128968d246ed2e67917cc3b6eab5b2d7d3f2c29",
-  "painel.mjs": "f7b9d5d0b1f0b62bca903c41c64d4263e103a8b16d572616325b250bce3616de"
+  "fontes/JetBrainsMono-OFL.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+  "fontes/JetBrainsMono-latin.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+  "fontes/Onest-OFL.txt": "a2a09da98a3d0d1ec79fc2d6deeac748b20a8153e26699552e7b59b5a40b63a3",
+  "fontes/Onest-latin.woff2": "052df74533250c2e0ca0c4bdd32de594e107d99c1648e63820ef9c6142067828",
+  "fontes/Oxanium-OFL.txt": "062fa183baec494d989d5d848f78a5466a537033c40f1b7651c19ca5d140ab7c",
+  "fontes/Oxanium-latin.woff2": "3aa555c528430aab19bb2693dc206bab557767d3082dba66400784c9cc90cfbb",
+  "package.json": "8c55a190ae23ccb9a64e4bd98a97f192f8ff931bf37574187c928703d65099d2",
+  "painel.html": "c89d6bf897553e0f36b1a0ef0e8ba65bff2e4c41fedc89742ea0048388fd521b",
+  "painel.mjs": "38d1831e2dfe49d8d1d41be85be977e521eb72d496f35a616efa4ac3bb62c30a"
  },
  "raiz": {
   "INICIAR TREINADOR TCG.bat": "017e61ba749976f5a59f0e467a09385ba126a72aa724df160feba468703115cd"
