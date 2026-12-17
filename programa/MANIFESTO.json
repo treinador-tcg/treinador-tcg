@@ -1,10 +1,10 @@
 {
  "formato": 1,
  "produto": "treinador-tcg",
- "versao": "3.0.7",
+ "versao": "3.0.8",
  "arquivos": {
   "LICENCA-DE-USO.txt": "99e4caffb4cb66fcfc09b8e616294bf1c7494a5a8c262588aae2e744e48bf104",
-  "VERSAO.txt": "7bb9bbd2e2162e7c4db854f8740421fd7f8e6a2113a09dc1ef4711aec644536a",
+  "VERSAO.txt": "2a612f3f9494fa52305039d3474f9448e4eadcdbca3517a767df080009a393e9",
   "cartas/cartas.json": "1b21e748bb43125eebb47860688acb92b051fa2c871655c5ec89a7da9266c9c3",
   "ferramentas/abrir.ps1": "1b951a61e73faab4654c62c866acf81cbf3c0de18c3d9cdaa31554dfbe7ccfb8",
   "ferramentas/atalhos.ps1": "9eeb4da68438c1281577cfd86f22cd513871231f44a1889c0a79569ec7a7258c",
@@ -22,9 +22,11 @@
   "fontes/Onest-latin.woff2": "052df74533250c2e0ca0c4bdd32de594e107d99c1648e63820ef9c6142067828",
   "fontes/Oxanium-OFL.txt": "062fa183baec494d989d5d848f78a5466a537033c40f1b7651c19ca5d140ab7c",
   "fontes/Oxanium-latin.woff2": "3aa555c528430aab19bb2693dc206bab557767d3082dba66400784c9cc90cfbb",
-  "package.json": "4fa40a033678ae01ebb99940e3bb93f355d24fb7740b88988b6f84d13f381559",
-  "painel.html": "f2eb122fdfe9de6523be940839ce9ff75f8c11e158da695cd9e401b3dd0d4f23",
-  "painel.mjs": "7fcae60b7c70f9a84140cec0ad87cb9697f3bc65cff95733ebe7459bf016b4de"
+  "imagens/instrutor.webp": "6a5c086f9e8b2e0e732e61bbd27f8874ba46ca2fb18a9b72c7a8e63eb1bfdc63",
+  "imagens/personagem.webp": "50a44c659e9ed4b07fddc1e6fc645602ac6f55395cf62f7a071420f59acf3290",
+  "package.json": "3d8239c68187e1b4c2eaf293767bb416b313d0d2ffacae4798acbf9ed503927b",
+  "painel.html": "708f9eda25758b4e4f7a7ff702fcf43108468b2c79281133fbb9f2c757c4c893",
+  "painel.mjs": "be2fc0134d9e09e6a2e85c0f3e9eddeecf06f1f2204ca5c23b940656a0e80248"
  },
  "raiz": {
   "INICIAR TREINADOR TCG.bat": "017e61ba749976f5a59f0e467a09385ba126a72aa724df160feba468703115cd"
