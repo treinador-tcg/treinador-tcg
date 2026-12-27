@@ -1,14 +1,15 @@
 {
  "formato": 1,
  "produto": "treinador-tcg",
- "versao": "3.1.0",
+ "versao": "3.1.1",
  "arquivos": {
   "LICENCA-DE-USO.txt": "99e4caffb4cb66fcfc09b8e616294bf1c7494a5a8c262588aae2e744e48bf104",
-  "VERSAO.txt": "b2f44d3b6e29f8b1b73ea4735f006affc4d198e1fd9c7d50e736159b1ef636c6",
+  "VERSAO.txt": "6dc3b2dc3139b7d421b6fc26a7f853389a9b035ea4f2e9047b9516050dd6ac73",
   "ferramentas/abrir.ps1": "1b951a61e73faab4654c62c866acf81cbf3c0de18c3d9cdaa31554dfbe7ccfb8",
   "ferramentas/atalhos.ps1": "9eeb4da68438c1281577cfd86f22cd513871231f44a1889c0a79569ec7a7258c",
   "ferramentas/atualizar.ps1": "643db2cd24aa003ef3493bea6b496a3f9c4e8ccdb5014f7112f9faa2a64afa9e",
   "ferramentas/captura.ps1": "bbd067b7e5ebf9386cf6f5fbc56f08795cd5f012e5e146dc2e8eb230235607d4",
+  "ferramentas/conta.ps1": "fe13d558100f6c9362556c83c37b299b1710f3141e9136f276e53897d91c12ee",
   "ferramentas/iniciar.ps1": "5c3929ba857617355a5a61f435745285a153542733cd19e19e2fb7fe6dde2d9b",
   "ferramentas/instalar-node.ps1": "495bc9f1e689354cf660e33b54fa0f6e96ce0adf803ea9ec10c7cf08331001cf",
   "ferramentas/repositorio.txt": "e67d34111ad52915a4a5f6dba5ad2007c9ac174de2765fa705b650ccff8716d3",
@@ -23,9 +24,9 @@
   "fontes/Oxanium-latin.woff2": "3aa555c528430aab19bb2693dc206bab557767d3082dba66400784c9cc90cfbb",
   "imagens/instrutor.webp": "6a5c086f9e8b2e0e732e61bbd27f8874ba46ca2fb18a9b72c7a8e63eb1bfdc63",
   "imagens/personagem.webp": "50a44c659e9ed4b07fddc1e6fc645602ac6f55395cf62f7a071420f59acf3290",
-  "package.json": "ad921ad1268846331e688cc2874b9dac0a7ed38d34659f7f1200806616873925",
-  "painel.html": "85458c0020bb60c62cae60ffec4ef0b40a1a9c8932f1f41019cf8a8a17b4e404",
-  "painel.mjs": "42f11c883d9f39e9c5b7206464f9a5f83c4a105d00f4cb668baa79049b01f85e"
+  "package.json": "e5ac1f3da41b2ca912d4d742330cef95addd88f9bea01e6337beb263be71607f",
+  "painel.html": "b2296cc5b081492a16bd7514ffbf24b4fbc61a6efe2a5248d251596e1b2d9eff",
+  "painel.mjs": "a586a87acb4467c37a902456a002ff2d8deec3e6035aaa8425dbbf45796f3ee3"
  },
  "raiz": {
   "INICIAR TREINADOR TCG.bat": "017e61ba749976f5a59f0e467a09385ba126a72aa724df160feba468703115cd"
